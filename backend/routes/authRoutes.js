@@ -45,4 +45,18 @@ router.post('/users', authenticateToken, verifyAdmin, authController.createUser)
  */
 router.get('/users', authenticateToken, verifyAdmin, authController.getAllUsers);
 
+/**
+ * @route   DELETE /api/auth/users/:userId
+ * @desc    Permanently delete a user
+ * @access  Private (ADMIN only)
+ */
+router.delete('/users/:userId', authenticateToken, verifyAdmin, authController.deleteUser);
+
+/**
+ * @route   PUT /api/auth/users/:userId/password
+ * @desc    Set a new password for a user
+ * @access  Private (ADMIN only)
+ */
+router.put('/users/:userId/password', authenticateToken, verifyAdmin, authController.resetUserPassword);
+
 module.exports = router;

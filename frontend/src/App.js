@@ -187,7 +187,7 @@ class App extends Component {
       case 'upload':
         return <UploadValidator />;
       case 'user-management':
-        return <UserManagement />;
+        return <UserManagement currentUser={currentUser} />;
       case 'csv-ingestion':
         return <CSVIngestion onUploadSuccess={this.handleUploadSuccess} />;
       default:

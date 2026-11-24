@@ -331,11 +331,98 @@ const getAllUsers = async (req, res) => {
   }
 };
 
+// Permanently delete a user (ADMIN only)
+const deleteUser = async (req, res) => {
+  try {
+    const targetId = Number(req.params.userId);
+    if (!Number.isInteger(targetId) || targetId <= 0) {
+      return res.status(400).json({ error: 'Invalid user id' });
+    }
+
+    if (targetId === req.user.userId) {
+      return res.status(400).json({ error: 'You cannot delete your own account' });
+    }
+
+    const target = await pool.query(
+      'SELECT role, is_active FROM users WHERE user_id = $1',
+      [targetId]
+    );
+
+    if (target.rows.length === 0) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    if (target.rows[0].role === 'ADMIN' && target.rows[0].is_active) {
+      const admins = await pool.query(
+        "SELECT COUNT(*)::int AS count FROM users WHERE role = 'ADMIN' AND is_active = true"
+      );
+      if (admins.rows[0].count <= 1) {
+        return res.status(400).json({ error: 'Cannot delete the last active admin' });
+      }
+    }
+
+    await pool.query('DELETE FROM users WHERE user_id = $1', [targetId]);
+
+    res.json({
+      success: true,
+      message: 'User deleted successfully'
+    });
+
+  } catch (error) {
+    console.error('Delete user error:', error.message);
+    res.status(500).json({ 
+      error: 'Failed to delete user' 
+    });
+  }
+};
+
+// Set a new password for a user (ADMIN only)
+const resetUserPassword = async (req, res) => {
+  try {
+    const targetId = Number(req.params.userId);
+    const { newPassword } = req.body;
+
+    if (!Number.isInteger(targetId) || targetId <= 0) {
+      return res.status(400).json({ error: 'Invalid user id' });
+    }
+
+    if (typeof newPassword !== 'string' || newPassword.length < 8) {
+      return res.status(400).json({ 
+        error: 'Password must be at least 8 characters long' 
+      });
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, config.BCRYPT_ROUNDS);
+
+    const result = await pool.query(
+      'UPDATE users SET password_hash = $1 WHERE user_id = $2 RETURNING user_id',
+      [passwordHash, targetId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    res.json({
+      success: true,
+      message: 'Password updated successfully'
+    });
+
+  } catch (error) {
+    console.error('Reset password error:', error.message);
+    res.status(500).json({ 
+      error: 'Failed to update password' 
+    });
+  }
+};
+
 module.exports = {
   login,
   verifyToken,
   logout,
   getCurrentUser,
   createUser,
-  getAllUsers
+  getAllUsers,
+  deleteUser,
+  resetUserPassword
 };

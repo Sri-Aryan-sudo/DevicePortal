@@ -28,6 +28,12 @@ export const authAPI = {
   getAllUsers: (token) => api.get('/auth/users', {
     headers: { 'Authorization': `Bearer ${token}` }
   }),
+  deleteUser: (userId, token) => api.delete(`/auth/users/${userId}`, {
+    headers: { 'Authorization': `Bearer ${token}` }
+  }),
+  resetUserPassword: (userId, newPassword, token) => api.put(`/auth/users/${userId}/password`, { newPassword }, {
+    headers: { 'Authorization': `Bearer ${token}` }
+  }),
 };
 
 // Device API
