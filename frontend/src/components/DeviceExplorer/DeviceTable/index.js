@@ -1,4 +1,5 @@
 import React, { memo } from 'react';
+import { DeviceInfoPopover } from '../../common/DeviceContextInfo';
 
 const DeviceTableRow = memo(({ device, index, onSelect }) => {
   return (
@@ -7,7 +8,9 @@ const DeviceTableRow = memo(({ device, index, onSelect }) => {
       style={{ animationDelay: `${index * 30}ms` }}
       onClick={onSelect}
     >
-      <td className="device-id mono">{device.mac_address}</td>
+      <td className="device-id mono">
+        <DeviceInfoPopover device={device}>{device.mac_address}</DeviceInfoPopover>
+      </td>
       <td>
         <span className="device-type-badge">{device.device_type}</span>
       </td>

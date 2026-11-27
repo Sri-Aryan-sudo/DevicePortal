@@ -1,5 +1,6 @@
 import React, { Component } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Cell, ResponsiveContainer, Tooltip } from 'recharts';
+import { DeviceInfoPopover } from '../../common/DeviceContextInfo';
 import './index.css';
 
 class DrillDownView extends Component {
@@ -735,7 +736,9 @@ class DrillDownView extends Component {
             <tbody>
               {devices.map((device, index) => (
                 <tr key={device.mac_address} style={{ animationDelay: `${index * 10}ms` }}>
-                  <td className="mono" title={device.mac_address}>{device.mac_address}</td>
+                    <td className="mono">
+                      <DeviceInfoPopover device={device}>{device.mac_address}</DeviceInfoPopover>
+                    </td>
                   <td title={device.model_name || '-'}>{device.model_name || '-'}</td>
                   <td title={device.model_type || '-'}>{device.model_type || '-'}</td>
                   <td>

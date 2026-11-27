@@ -1,0 +1,159 @@
+/* ============================================
+   SHARED DEVICE CONTEXT INFO
+   Hover popover (Explorer/Dashboard/drill-downs) +
+   persistent info panel (Device Info page)
+   ============================================ */
+
+.hover-popover-trigger {
+  cursor: help;
+  outline: none;
+  border-bottom: 1px dashed transparent;
+  transition: border-color var(--transition-fast);
+}
+
+.hover-popover-trigger:hover,
+.hover-popover-trigger:focus-visible {
+  border-bottom-color: var(--color-border-medium);
+}
+
+.hover-popover-bubble {
+  position: fixed;
+  z-index: 2000;
+  width: max-content;
+  max-width: 320px;
+  background: var(--color-bg-tertiary);
+  backdrop-filter: blur(var(--blur-md));
+  -webkit-backdrop-filter: blur(var(--blur-md));
+  border: 1px solid var(--color-border-medium);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xl);
+  padding: var(--spacing-md);
+  animation: scaleIn 0.15s ease-out;
+  pointer-events: auto;
+}
+
+/* ============================================
+   SHARED CONTENT (popover + panel)
+   ============================================ */
+
+.device-info-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.device-info-content-header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: var(--spacing-sm);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.device-info-mac {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.device-info-model {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+}
+
+.device-info-section-label {
+  display: block;
+  font-size: var(--font-size-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-tertiary);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.device-info-comments {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.device-info-empty {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+.device-info-metadata {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.device-info-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  font-size: var(--font-size-xs);
+}
+
+.device-info-label {
+  color: var(--color-text-tertiary);
+}
+
+.device-info-value {
+  color: var(--color-text-primary);
+  font-weight: 600;
+  text-align: right;
+  word-break: break-word;
+}
+
+/* ============================================
+   PERSISTENT PANEL (Device Info page)
+   ============================================ */
+
+.device-info-panel {
+  padding: var(--spacing-xl);
+  animation: slideInRight 0.6s ease-out;
+}
+
+.device-info-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-md);
+}
+
+.device-info-panel-close {
+  background: var(--color-glass-medium);
+  border: 1px solid var(--color-border-medium);
+  color: var(--color-text-primary);
+  border-radius: var(--radius-sm);
+  width: 28px;
+  height: 28px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.device-info-panel-close:hover {
+  background: var(--color-glass-heavy);
+  border-color: var(--color-border-strong);
+}
+
+.device-info-panel-reopen {
+  width: 100%;
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--color-glass-light);
+  border: 1px dashed var(--color-border-medium);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.device-info-panel-reopen:hover {
+  background: var(--color-glass-medium);
+  color: var(--color-text-primary);
+}

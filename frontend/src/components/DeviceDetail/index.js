@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import './index.css';
 import { deviceAPI } from '../../services/api';
+import { DeviceInfoPanel } from '../common/DeviceContextInfo';
 
 class DeviceDetail extends Component {
   constructor(props) {
@@ -143,7 +144,8 @@ class DeviceDetail extends Component {
         placement_type: device.placement_type || '',
         location_site: device.location_site || '',
         device_repurpose: device.device_repurpose || '',
-        working_status: device.working_status
+        working_status: device.working_status,
+        comments: device.comments || ''
       },
       saveSuccess: false,
       saveError: null
@@ -285,6 +287,7 @@ class DeviceDetail extends Component {
           {this.renderEditableField('Usage Purpose', 'usage_purpose', device.usage_purpose)}
           {this.renderEditableField('Device Repurpose', 'device_repurpose', device.device_repurpose)}
           {this.renderEditableField('Working Status', 'working_status', device.working_status, ['Good', 'Bad', 'Unknown'])}
+          {this.renderEditableField('Comments', 'comments', device.comments, undefined, true)}
           
           <div className="detail-row">
             <span className="detail-label">Rack</span>
@@ -299,11 +302,11 @@ class DeviceDetail extends Component {
   }
 
   // Render editable field based on edit mode
-  renderEditableField(label, fieldName, value, options) {
+  renderEditableField(label, fieldName, value, options, multiline) {
     const { isEditMode, editedFields } = this.state;
 
     return (
-      <div className="detail-row">
+      <div className={`detail-row ${multiline ? 'detail-row-multiline' : ''}`.trim()}>
         <span className="detail-label">{label}</span>
         {isEditMode && options ? (
           <select
@@ -314,6 +317,14 @@ class DeviceDetail extends Component {
           >
             {options.map(option => <option key={option} value={option}>{option}</option>)}
           </select>
+        ) : isEditMode && multiline ? (
+          <textarea
+            className="detail-input detail-textarea"
+            aria-label={label}
+            rows={3}
+            value={editedFields[fieldName] || ''}
+            onChange={(e) => this.handleFieldChange(fieldName, e.target.value)}
+          />
         ) : isEditMode ? (
           <input
             type="text"
@@ -327,6 +338,7 @@ class DeviceDetail extends Component {
       </div>
     );
   }
+
 
   // Render edit/save/cancel buttons
   renderEditButtons() {
@@ -574,6 +586,7 @@ class DeviceDetail extends Component {
             {this.renderTimeline()}
           </div>
           <div className="detail-sidebar">
+            <DeviceInfoPanel device={device} />
             {this.renderLocationHistory()}
           </div>
         </div>

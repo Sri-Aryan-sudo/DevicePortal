@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom';
 import './index.css';
 import { deviceAPI, drillDownAPI } from '../../services/api';
 import DrillDownView from './DrillDownView';
+import { DeviceInfoPopover } from '../common/DeviceContextInfo';
 
 class Dashboard extends Component {
   constructor(props) {
@@ -474,7 +475,9 @@ class Dashboard extends Component {
                   <tbody>
                     {placementModalDevices.map((device, index) => (
                       <tr key={device.mac_address} style={{ animationDelay: `${index * 5}ms` }}>
-                        <td className="mono" title={device.mac_address}>{device.mac_address}</td>
+                        <td className="mono">
+                          <DeviceInfoPopover device={device}>{device.mac_address}</DeviceInfoPopover>
+                        </td>
                         <td title={device.model_name || '-'}>{device.model_name || '-'}</td>
                         <td title={device.model_type || '-'}>{device.model_type || '-'}</td>
                         <td><span className="device-type-badge">{device.device_type}</span></td>
@@ -561,7 +564,9 @@ class Dashboard extends Component {
                   <tbody>
                     {teamModalDevices.map((device, index) => (
                       <tr key={device.mac_address} style={{ animationDelay: `${index * 5}ms` }}>
-                        <td className="mono" title={device.mac_address}>{device.mac_address}</td>
+                        <td className="mono">
+                          <DeviceInfoPopover device={device}>{device.mac_address}</DeviceInfoPopover>
+                        </td>
                         <td title={device.model_name || '-'}>{device.model_name || '-'}</td>
                         <td title={device.model_type || '-'}>{device.model_type || '-'}</td>
                         <td><span className="device-type-badge">{device.device_type}</span></td>

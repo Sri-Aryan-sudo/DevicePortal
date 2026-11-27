@@ -161,7 +161,8 @@ const createDevice = async (req, res) => {
       automation_filter,
       infra_tickets,
       device_repurpose,
-      working_status = 'Unknown'
+      working_status = 'Unknown',
+      comments
     } = req.body;
 
     if (!WORKING_STATUSES.includes(working_status)) {
@@ -173,14 +174,14 @@ const createDevice = async (req, res) => {
         mac_address, model_name, model_alias, model_type, device_type, vendor, rack,
         location_scope, location_site, placement_type, team_name, current_team, usage_purpose,
         primary_owner, "current_user", utilization_week_7, utilization_week_8, automation_filter,
-        infra_tickets, device_repurpose, working_status
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21)
+        infra_tickets, device_repurpose, working_status, comments
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22)
       RETURNING *`,
       [
         mac_address, model_name, model_alias, model_type, device_type, vendor, rack,
         location_scope, location_site, placement_type, team_name, current_team, usage_purpose,
         primary_owner, current_user, utilization_week_7, utilization_week_8, automation_filter,
-        infra_tickets, device_repurpose, working_status
+        infra_tickets, device_repurpose, working_status, comments
       ]
     );
 
@@ -207,7 +208,7 @@ const updateDevice = async (req, res) => {
       'model_name', 'model_alias', 'model_type', 'device_type', 'vendor', 'rack',
       'location_scope', 'location_site', 'placement_type', 'current_team',
       'usage_purpose', 'current_user', 'utilization_week_7', 'utilization_week_8',
-      'automation_filter', 'infra_tickets', 'device_repurpose', 'working_status'
+      'automation_filter', 'infra_tickets', 'device_repurpose', 'working_status', 'comments'
     ];
 
     // Fetch current record for audit comparison
@@ -256,7 +257,7 @@ const updateDevice = async (req, res) => {
 const updateDeviceByPOC = async (req, res) => {
   try {
     const { mac } = req.params;
-    const { current_user, current_team, usage_purpose, placement_type, location_site, device_repurpose, working_status } = req.body;
+    const { current_user, current_team, usage_purpose, placement_type, location_site, device_repurpose, working_status, comments } = req.body;
 
     if (Object.prototype.hasOwnProperty.call(req.body, 'working_status') &&
         !WORKING_STATUSES.includes(working_status)) {
@@ -316,6 +317,12 @@ const updateDeviceByPOC = async (req, res) => {
       updates.push(`working_status = $${paramCount}`);
       values.push(working_status);
       fieldsToAudit.working_status = working_status;
+      paramCount++;
+    }
+    if (comments !== undefined) {
+      updates.push(`comments = $${paramCount}`);
+      values.push(comments);
+      fieldsToAudit.comments = comments;
       paramCount++;
     }
 

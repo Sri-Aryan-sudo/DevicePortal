@@ -523,6 +523,24 @@
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
+.detail-textarea {
+  max-width: 100%;
+  resize: vertical;
+  font-family: inherit;
+}
+
+.detail-row-multiline {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+  grid-column: 1 / -1;
+}
+
+.detail-row-multiline .detail-value {
+  text-align: left;
+  white-space: pre-wrap;
+}
+
 .edit-actions {
   margin-top: 2rem;
   padding-top: 1.5rem;

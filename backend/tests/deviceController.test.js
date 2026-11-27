@@ -85,7 +85,34 @@ for (const handler of ['updateDevice', 'updateDeviceByPOC']) {
     const update = pool.query.mock.calls.find(call => call.arguments[0].startsWith('UPDATE devices'));
     assert.doesNotMatch(update.arguments[0], /working_status/);
   });
+
+  test(`${handler} saves comments and audits the change`, async () => {
+    const res = await request(controller[handler], { comments: 'Loaner unit for QA team' });
+    assert.equal(res.statusCode, 200);
+    const update = pool.query.mock.calls.find(call => call.arguments[0].startsWith('UPDATE devices'));
+    assert.match(update.arguments[0], /comments = \$1/);
+    assert.deepEqual(update.arguments[1], ['Loaner unit for QA team', device.mac_address]);
+    const audits = pool.query.mock.calls.filter(call => call.arguments[0].includes('INSERT INTO device_audit_log'));
+    assert.deepEqual(audits[0].arguments[1], [
+      device.mac_address, 'comments', null, 'Loaner unit for QA team', 'test-poc'
+    ]);
+  });
+
+  test(`${handler} leaves comments untouched when omitted`, async () => {
+    const res = await request(controller[handler], { current_team: 'Test Team' });
+    assert.equal(res.statusCode, 200);
+    const update = pool.query.mock.calls.find(call => call.arguments[0].startsWith('UPDATE devices'));
+    assert.doesNotMatch(update.arguments[0], /comments/);
+  });
 }
+
+test('createDevice stores an optional comments value', async () => {
+  const res = await request(controller.createDevice, { mac_address: device.mac_address, comments: 'Spare board' });
+  assert.equal(res.statusCode, 201);
+  const insert = pool.query.mock.calls.find(call => call.arguments[0].startsWith('INSERT INTO devices'));
+  assert.match(insert.arguments[0], /comments/);
+  assert.equal(insert.arguments[1][21], 'Spare board');
+});
 
 test('list endpoint filters and sorts working status with parameterized SQL', async () => {
   const res = await request(controller.getDevices, {}, {
