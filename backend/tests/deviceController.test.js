@@ -135,3 +135,31 @@ test('filter options always include every allowed status', async () => {
   const res = await request(controller.getFilterOptions);
   assert.deepEqual(res.body.workingStatuses, ['Good', 'Bad', 'Unknown']);
 });
+
+// locked_fields tracks edits to fields CSV/ingestion also writes, so re-imports
+// don't silently revert a manual edit made via the portal.
+for (const handler of ['updateDevice', 'updateDeviceByPOC']) {
+  test(`${handler} locks a CSV-shared field once its value actually changes`, async () => {
+    const res = await request(controller[handler], { current_user: 'newUser' });
+    assert.equal(res.statusCode, 200);
+    const update = pool.query.mock.calls.find(call => call.arguments[0].startsWith('UPDATE devices'));
+    assert.match(update.arguments[0], /locked_fields = ARRAY\(SELECT DISTINCT unnest\(locked_fields \|\| \$2::text\[\]\)\)/);
+    assert.deepEqual(update.arguments[1], ['newUser', ['current_user'], device.mac_address]);
+  });
+
+  test(`${handler} does not touch locked_fields for non-CSV-shared fields`, async () => {
+    const res = await request(controller[handler], { comments: 'just a note' });
+    assert.equal(res.statusCode, 200);
+    const update = pool.query.mock.calls.find(call => call.arguments[0].startsWith('UPDATE devices'));
+    assert.doesNotMatch(update.arguments[0], /locked_fields/);
+  });
+
+  test(`${handler} does not lock a CSV-shared field when its value is unchanged`, async () => {
+    // device has no current_user set; an empty string normalizes to the same
+    // "no value" as the existing record, so this is not a real change.
+    const res = await request(controller[handler], { current_user: '' });
+    assert.equal(res.statusCode, 200);
+    const update = pool.query.mock.calls.find(call => call.arguments[0].startsWith('UPDATE devices'));
+    assert.doesNotMatch(update.arguments[0], /locked_fields/);
+  });
+}

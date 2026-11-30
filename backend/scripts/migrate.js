@@ -19,7 +19,7 @@ const pool = new Pool({
 });
 
 async function migrate() {
-  for (const migration of ['schema.sql', 'add_working_status.sql', 'add_device_comments.sql']) {
+  for (const migration of ['schema.sql', 'add_working_status.sql', 'add_device_comments.sql', 'add_locked_fields.sql']) {
     const sql = fs.readFileSync(path.join(__dirname, '../migrations', migration), 'utf8');
     console.log(`Applying ${migration} ...`);
     await pool.query(sql);

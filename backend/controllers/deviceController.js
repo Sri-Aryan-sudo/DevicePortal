@@ -3,17 +3,32 @@ const pool = require('../config/db');
 const WORKING_STATUSES = ['Good', 'Bad', 'Unknown'];
 const WORKING_STATUS_ERROR = 'working_status must be Good, Bad, or Unknown';
 
-// Helper: log field-level changes to audit table
-const logAuditChanges = async (macAddress, oldRecord, newFields, updatedBy) => {
-  const entries = [];
+// Fields that CSV/ingestion imports (csvController.js, data-ingestion/ingest.py)
+// also write. Once a POC/ADMIN manually changes one of these via the portal,
+// it is added to devices.locked_fields so later CSV re-imports leave it alone
+// until someone edits it again.
+const LOCKABLE_FIELDS = ['current_user', 'location_site', 'placement_type', 'usage_purpose', 'device_repurpose'];
+
+// Helper: compare submitted field values against the current record, returning
+// only the ones that actually changed as { field: { oldStr, newStr } }.
+const getChangedFields = (oldRecord, newFields) => {
+  const changed = {};
   for (const [field, newValue] of Object.entries(newFields)) {
     const oldValue = oldRecord[field];
     const oldStr = oldValue == null ? '' : String(oldValue);
     const newStr = newValue == null ? '' : String(newValue);
     if (oldStr !== newStr) {
-      entries.push([macAddress, field, oldStr || null, newStr || null, updatedBy]);
+      changed[field] = { oldStr, newStr };
     }
   }
+  return changed;
+};
+
+// Helper: log field-level changes to audit table
+const logAuditChanges = async (macAddress, changedFields, updatedBy) => {
+  const entries = Object.entries(changedFields).map(([field, { oldStr, newStr }]) => (
+    [macAddress, field, oldStr || null, newStr || null, updatedBy]
+  ));
   if (entries.length > 0) {
     const values = entries.map((_, i) => {
       const base = i * 5;
@@ -25,6 +40,18 @@ const logAuditChanges = async (macAddress, oldRecord, newFields, updatedBy) => {
       params
     );
   }
+};
+
+// Helper: append any newly-changed lockable fields to the updates/values arrays
+// so they get merged into devices.locked_fields in the same UPDATE statement.
+const applyFieldLocking = (changedFields, updates, values, paramCount) => {
+  const lockableChanged = Object.keys(changedFields).filter(f => LOCKABLE_FIELDS.includes(f));
+  if (lockableChanged.length > 0) {
+    updates.push(`locked_fields = ARRAY(SELECT DISTINCT unnest(locked_fields || $${paramCount}::text[]))`);
+    values.push(lockableChanged);
+    paramCount++;
+  }
+  return paramCount;
 };
 
 const getDevices = async (req, res) => {
@@ -237,6 +264,9 @@ const updateDevice = async (req, res) => {
       return res.status(400).json({ error: 'No valid fields to update' });
     }
 
+    const changedFields = getChangedFields(oldRecord, fieldsToAudit);
+    paramCount = applyFieldLocking(changedFields, updates, values, paramCount);
+
     updates.push(`updated_at = CURRENT_TIMESTAMP`);
     values.push(mac);
 
@@ -245,7 +275,7 @@ const updateDevice = async (req, res) => {
 
     // Log audit changes
     const updatedBy = req.user?.fullName || req.user?.ntid || 'ADMIN';
-    await logAuditChanges(mac, oldRecord, fieldsToAudit, updatedBy);
+    await logAuditChanges(mac, changedFields, updatedBy);
 
     res.json(result.rows[0]);
   } catch (error) {
@@ -330,6 +360,9 @@ const updateDeviceByPOC = async (req, res) => {
       return res.status(400).json({ error: 'No valid fields to update' });
     }
 
+    const changedFields = getChangedFields(oldRecord, fieldsToAudit);
+    paramCount = applyFieldLocking(changedFields, updates, values, paramCount);
+
     // Always update the timestamp
     updates.push(`updated_at = CURRENT_TIMESTAMP`);
     values.push(mac);
@@ -339,7 +372,7 @@ const updateDeviceByPOC = async (req, res) => {
 
     // Log audit changes
     const updatedBy = req.user?.fullName || req.user?.ntid || 'POC';
-    await logAuditChanges(mac, oldRecord, fieldsToAudit, updatedBy);
+    await logAuditChanges(mac, changedFields, updatedBy);
 
     res.json({
       success: true,

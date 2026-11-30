@@ -343,7 +343,11 @@ const uploadCSV = async (req, res) => {
       const device = result.device;
       
       try {
-        // Try to insert, on conflict update
+        // Try to insert, on conflict update. location_site, placement_type,
+        // usage_purpose, current_user, and device_repurpose are also editable
+        // from the portal's Device Detail page, so each CASE keeps the
+        // existing value when that field is in devices.locked_fields (i.e.
+        // it was manually edited there) instead of letting the CSV revert it.
         const query = `
           INSERT INTO devices (
             mac_address, model_name, model_alias, model_type, device_type, cats_type, vendor, rack,
@@ -361,17 +365,17 @@ const uploadCSV = async (req, res) => {
             vendor = EXCLUDED.vendor,
             rack = EXCLUDED.rack,
             location_scope = EXCLUDED.location_scope,
-            location_site = EXCLUDED.location_site,
-            placement_type = EXCLUDED.placement_type,
+            location_site = CASE WHEN 'location_site' = ANY(devices.locked_fields) THEN devices.location_site ELSE EXCLUDED.location_site END,
+            placement_type = CASE WHEN 'placement_type' = ANY(devices.locked_fields) THEN devices.placement_type ELSE EXCLUDED.placement_type END,
             team_name = EXCLUDED.team_name,
-            usage_purpose = EXCLUDED.usage_purpose,
+            usage_purpose = CASE WHEN 'usage_purpose' = ANY(devices.locked_fields) THEN devices.usage_purpose ELSE EXCLUDED.usage_purpose END,
             primary_owner = EXCLUDED.primary_owner,
-            "current_user" = EXCLUDED."current_user",
+            "current_user" = CASE WHEN 'current_user' = ANY(devices.locked_fields) THEN devices."current_user" ELSE EXCLUDED."current_user" END,
             utilization_week_7 = EXCLUDED.utilization_week_7,
             utilization_week_8 = EXCLUDED.utilization_week_8,
             automation_filter = EXCLUDED.automation_filter,
             infra_tickets = EXCLUDED.infra_tickets,
-            device_repurpose = EXCLUDED.device_repurpose,
+            device_repurpose = CASE WHEN 'device_repurpose' = ANY(devices.locked_fields) THEN devices.device_repurpose ELSE EXCLUDED.device_repurpose END,
             updated_at = CURRENT_TIMESTAMP
           RETURNING (xmax = 0) AS inserted
         `;

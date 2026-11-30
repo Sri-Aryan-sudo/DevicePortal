@@ -68,6 +68,17 @@ VIEWER users can view and filter it in Device Explorer. Changes are audit-logged
 Existing CSV ingestion leaves this field unchanged on updates and uses the
 database default for new devices; working status is managed in the portal.
 
+`npm run migrate` also applies `add_locked_fields.sql`, which adds a
+`locked_fields` column to `devices`. Whenever a POC/ADMIN edits `current_user`,
+`location_site`, `placement_type`, `usage_purpose`, or `device_repurpose` from
+Device Details, that field name is recorded in `locked_fields` for that device.
+Both CSV ingestion paths (`backend` `/upload-csv` and the Python
+`data-ingestion` service) check `locked_fields` and skip those fields on
+re-import instead of overwriting the manually-edited value — re-ingesting a
+CSV will no longer silently revert an edit made in the portal. Editing the
+field again later keeps it locked; nothing currently clears a lock except
+another edit to the same field.
+
 ---
 
 ## 4. Python Ingestion Service Setup

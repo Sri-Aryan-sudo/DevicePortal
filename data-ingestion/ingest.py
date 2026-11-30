@@ -48,6 +48,12 @@ DB_COLUMNS = [
     "infra_tickets","device_repurpose"
 ]
 
+# Columns that POC/ADMIN can also edit from the portal's Device Detail page
+# (backend/controllers/deviceController.js: updateDeviceByPOC). Once a device
+# is manually edited there, its devices.locked_fields array records these
+# names so re-ingesting a CSV here skips them instead of overwriting the edit.
+LOCKABLE_COLUMNS = {"current_user", "location_site", "placement_type", "usage_purpose", "device_repurpose"}
+
 # ==============================
 # HELPERS
 # ==============================
@@ -219,9 +225,23 @@ def insert_into_db(df):
         def quote_col(c):
             return f'"{c}"' if c == 'current_user' else c
 
+        def set_expr(c):
+            col = quote_col(c)
+            if c in LOCKABLE_COLUMNS:
+                # Keep the existing value when a POC/ADMIN has manually
+                # edited this field via the portal; otherwise take the CSV value.
+                return f"{col} = CASE WHEN '{c}' = ANY(devices.locked_fields) THEN devices.{col} ELSE EXCLUDED.{col} END"
+            return f"{col} = EXCLUDED.{col}"
+
+        def where_expr(c):
+            col = quote_col(c)
+            if c in LOCKABLE_COLUMNS:
+                return f"(NOT ('{c}' = ANY(devices.locked_fields)) AND devices.{col} IS DISTINCT FROM EXCLUDED.{col})"
+            return f"devices.{col} IS DISTINCT FROM EXCLUDED.{col}"
+
         update_cols = [c for c in DB_COLUMNS if c != 'mac_address']
-        update_set = ', '.join([f"{quote_col(c)} = EXCLUDED.{quote_col(c)}" for c in update_cols])
-        update_where = ' OR '.join([f"devices.{quote_col(c)} IS DISTINCT FROM EXCLUDED.{quote_col(c)}" for c in update_cols])
+        update_set = ', '.join([set_expr(c) for c in update_cols])
+        update_where = ' OR '.join([where_expr(c) for c in update_cols])
 
         col_names = ', '.join([quote_col(c) for c in DB_COLUMNS])
         insert_query = f"""

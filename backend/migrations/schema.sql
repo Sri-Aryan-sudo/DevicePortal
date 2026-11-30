@@ -57,6 +57,7 @@ CREATE TABLE IF NOT EXISTS devices (
                       CONSTRAINT devices_working_status_check
                       CHECK (working_status IN ('Good', 'Bad', 'Unknown')),
   comments           TEXT,
+  locked_fields      TEXT[]        NOT NULL DEFAULT '{}',
   created_at         TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at         TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
