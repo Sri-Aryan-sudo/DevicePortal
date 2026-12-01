@@ -474,10 +474,13 @@ class Dashboard extends Component {
                   </thead>
                   <tbody>
                     {placementModalDevices.map((device, index) => (
-                      <tr key={device.mac_address} style={{ animationDelay: `${index * 5}ms` }}>
-                        <td className="mono">
-                          <DeviceInfoPopover device={device}>{device.mac_address}</DeviceInfoPopover>
-                        </td>
+                      <DeviceInfoPopover
+                        key={device.mac_address}
+                        device={device}
+                        as="tr"
+                        style={{ animationDelay: `${index * 5}ms` }}
+                      >
+                        <td className="mono">{device.mac_address}</td>
                         <td title={device.model_name || '-'}>{device.model_name || '-'}</td>
                         <td title={device.model_type || '-'}>{device.model_type || '-'}</td>
                         <td><span className="device-type-badge">{device.device_type}</span></td>
@@ -497,7 +500,7 @@ class Dashboard extends Component {
                             View →
                           </button>
                         </td>
-                      </tr>
+                      </DeviceInfoPopover>
                     ))}
                   </tbody>
                 </table>
@@ -563,10 +566,13 @@ class Dashboard extends Component {
                   </thead>
                   <tbody>
                     {teamModalDevices.map((device, index) => (
-                      <tr key={device.mac_address} style={{ animationDelay: `${index * 5}ms` }}>
-                        <td className="mono">
-                          <DeviceInfoPopover device={device}>{device.mac_address}</DeviceInfoPopover>
-                        </td>
+                      <DeviceInfoPopover
+                        key={device.mac_address}
+                        device={device}
+                        as="tr"
+                        style={{ animationDelay: `${index * 5}ms` }}
+                      >
+                        <td className="mono">{device.mac_address}</td>
                         <td title={device.model_name || '-'}>{device.model_name || '-'}</td>
                         <td title={device.model_type || '-'}>{device.model_type || '-'}</td>
                         <td><span className="device-type-badge">{device.device_type}</span></td>
@@ -586,7 +592,7 @@ class Dashboard extends Component {
                             View →
                           </button>
                         </td>
-                      </tr>
+                      </DeviceInfoPopover>
                     ))}
                   </tbody>
                 </table>

@@ -16,8 +16,11 @@ const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffec
  * Renders its children as the trigger and portals `content` to document.body
  * so it is never clipped by scrollable/overflow-hidden ancestors (tables, panels, etc).
  * Works across the whole portal - used wherever a short info popup is needed on hover.
+ * Any other props (e.g. onClick, style) are forwarded to the trigger element,
+ * so `as="tr"` can turn an entire table row into the hover trigger while
+ * keeping its existing click handling/animation delay.
  */
-function HoverPopover({ content, children, className = '', as: Tag = 'span' }) {
+function HoverPopover({ content, children, className = '', as: Tag = 'span', ...rest }) {
   const [visible, setVisible] = useState(false);
   const [coords, setCoords] = useState(OFFSCREEN_POSITION);
   const triggerRef = useRef(null);
@@ -87,6 +90,7 @@ function HoverPopover({ content, children, className = '', as: Tag = 'span' }) {
 
   return (
     <Tag
+      {...rest}
       ref={triggerRef}
       className={`hover-popover-trigger ${className}`.trim()}
       tabIndex={hasContent ? 0 : undefined}

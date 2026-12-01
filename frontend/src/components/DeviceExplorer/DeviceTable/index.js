@@ -3,14 +3,14 @@ import { DeviceInfoPopover } from '../../common/DeviceContextInfo';
 
 const DeviceTableRow = memo(({ device, index, onSelect }) => {
   return (
-    <tr
+    <DeviceInfoPopover
+      device={device}
+      as="tr"
       className="device-row"
       style={{ animationDelay: `${index * 30}ms` }}
       onClick={onSelect}
     >
-      <td className="device-id mono">
-        <DeviceInfoPopover device={device}>{device.mac_address}</DeviceInfoPopover>
-      </td>
+      <td className="device-id mono">{device.mac_address}</td>
       <td>
         <span className="device-type-badge">{device.device_type}</span>
       </td>
@@ -30,7 +30,7 @@ const DeviceTableRow = memo(({ device, index, onSelect }) => {
           View →
         </button>
       </td>
-    </tr>
+    </DeviceInfoPopover>
   );
 });
 
