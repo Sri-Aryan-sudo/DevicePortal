@@ -255,6 +255,14 @@
    RESPONSIVE
    ============================================ */
 
+/* Hidden outside the mobile breakpoint, where the sidebar sits in normal
+   flow next to the content instead of overlaying it, and its own
+   sidebar-toggle button is always reachable. */
+.sidebar-backdrop,
+.mobile-sidebar-reopen {
+  display: none;
+}
+
 @media (max-width: 768px) {
   .sidebar {
     position: fixed;
@@ -271,6 +279,40 @@
 
   .main-content {
     width: 100%;
+  }
+
+  /* The open sidebar is an overlay here, not a column, so it can fully
+     cover the table underneath (including hover triggers like the MAC
+     address). This dimmed backdrop sits behind the sidebar and in front
+     of the main content, and clicking it closes the sidebar again. */
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 999;
+  }
+
+  /* When the sidebar is closed it sits fully off-screen (translateX(-100%)),
+     taking its own sidebar-toggle button with it. This floating button is
+     the only way back in, so it must stay reachable on its own. */
+  .mobile-sidebar-reopen {
+    display: flex;
+    position: fixed;
+    top: var(--spacing-lg);
+    left: var(--spacing-lg);
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-medium);
+    border-radius: var(--radius-md);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-lg);
+    box-shadow: var(--shadow-md);
+    z-index: 998;
+    cursor: pointer;
   }
 }
 

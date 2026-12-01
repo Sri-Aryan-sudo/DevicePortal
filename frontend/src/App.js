@@ -338,6 +338,25 @@ class App extends Component {
           </div>
         </aside>
 
+        {sidebarOpen && (
+          <div
+            className="sidebar-backdrop"
+            onClick={this.toggleSidebar}
+            aria-hidden="true"
+          />
+        )}
+
+        {!sidebarOpen && (
+          <button
+            type="button"
+            className="mobile-sidebar-reopen"
+            onClick={this.toggleSidebar}
+            aria-label="Open navigation menu"
+          >
+            →
+          </button>
+        )}
+
         <main className="main-content">
           {this.renderCurrentView()}
         </main>
