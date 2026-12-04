@@ -36,5 +36,16 @@ module.exports = {
       out_file: './logs/ingestion-out.log',
       merge_logs: true,
     },
+    {
+      name: 'device-portal-sharepoint-sync',
+      cwd: './data-ingestion',
+      script: 'sharepoint_sync.py',
+      interpreter: 'python',
+      max_memory_restart: '512M',
+      log_date_format: 'YYYY-MM-DD HH:mm:ss Z',
+      error_file: './logs/sharepoint-sync-error.log',
+      out_file: './logs/sharepoint-sync-out.log',
+      merge_logs: true,
+    },
   ],
 };
